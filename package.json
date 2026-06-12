@@ -5,13 +5,17 @@
   "type": "module",
   "description": "Portable Codex plugin for orchestration-only factory loops.",
   "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
     "validate:state": "node scripts/validate-state.js assets/templates/state.json",
     "test": "node scripts/self-test.js",
-    "validate": "npm run validate:state && npm test"
+    "validate": "npm run validate:state && npm run typecheck && npm test"
   },
   "engines": {
     "node": ">=20.11.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^6.0.3"
+  }
 }
-
