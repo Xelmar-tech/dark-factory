@@ -24,6 +24,8 @@ const templatePath = new URL("assets/templates/state.json", root);
 const promptDir = new URL("assets/prompts/", root);
 const agentTemplateDir = new URL("assets/agents/", root);
 const docsDir = new URL("docs/", root);
+const readmePath = new URL("README.md", root);
+const conductorSkillPath = new URL("skills/factory-conductor/SKILL.md", root);
 const eventSchemaPath = new URL("assets/schemas/factory-event.schema.json", root);
 const stateSchemaPath = new URL("assets/schemas/factory-state.schema.json", root);
 
@@ -182,13 +184,22 @@ async function testStateValidation() {
       conductorErrors.includes("forbidden conductor duties"),
     "conductor lane with implementation/review duties should fail",
   );
+
+  const invalidCapacity = clone(validState);
+  invalidCapacity.factoryStatement.coordinationPolicy.maxActiveRoleThreads = 0;
+  assert(
+    validateState(invalidCapacity).some((error) =>
+      error.includes("maxActiveRoleThreads"),
+    ),
+    "state with non-positive maxActiveRoleThreads should fail",
+  );
 }
 
 async function testEvents() {
   assert(isFactoryEventType("lane_blocked"), "known event type should narrow");
   assert(!isFactoryEventType("not_real"), "unknown event type should not narrow");
 
-  const tempDir = await mkdtemp(join(tmpdir(), "codex-factory-"));
+  const tempDir = await mkdtemp(join(tmpdir(), "dark-factory-"));
   try {
     const eventsPath = join(tempDir, "events.jsonl");
     await appendEvent(eventsPath, "lane_blocked", { reason: "missing proof" });
@@ -254,6 +265,12 @@ async function testPrompts() {
     workerPrompt.includes("red/green/refactor"),
     "worker prompt should require red/green/refactor",
   );
+  assert(
+    workerPrompt.includes("CodeRabbit CLI") &&
+      workerPrompt.includes("Create a pull request") &&
+      workerPrompt.includes("codex_app.send_message_to_thread"),
+    "worker prompt should require CodeRabbit CLI when available, PR creation, and conductor wakeup",
+  );
 
   const shepherdPrompt = await readFile(new URL("pr-shepherd.md", promptDir), "utf8");
   assert(
@@ -261,8 +278,31 @@ async function testPrompts() {
     "PR shepherd prompt should mention CodeRabbit",
   );
   assert(
+    shepherdPrompt.includes("Codex review") && shepherdPrompt.includes("human"),
+    "PR shepherd prompt should cover Codex and human PR feedback",
+  );
+  assert(
+    !shepherdPrompt.includes("command -v coderabbit"),
+    "PR shepherd prompt should not require CodeRabbit CLI discovery",
+  );
+  assert(
     shepherdPrompt.includes("implement"),
     "PR shepherd prompt should allow bounded implementation",
+  );
+
+  const reviewerPrompt = await readFile(new URL("reviewer.md", promptDir), "utf8");
+  assert(
+    reviewerPrompt.includes("multi_agent_v1.*") &&
+      reviewerPrompt.includes("exact evidence"),
+    "reviewer prompt should require evidence-backed sidecar recommendations",
+  );
+
+  const feedbackPrompt = await readFile(new URL("feedback.md", promptDir), "utf8");
+  assert(
+    feedbackPrompt.includes("When X happens") &&
+      feedbackPrompt.includes("validation metric") &&
+      feedbackPrompt.includes("multi_agent_v1.*"),
+    "feedback prompt should require granular evidence-backed learning proposals",
   );
 
   const proofPrompt = await readFile(new URL("proof-runner.md", promptDir), "utf8");
@@ -282,6 +322,7 @@ async function testAgentTemplates() {
     "factory-pr-shepherd.toml",
     "factory-reviewer.toml",
     "factory-proof-runner.toml",
+    "factory-feedback.toml",
   ];
 
   for (const template of templates) {
@@ -305,6 +346,81 @@ async function testDocsMentionCodexAgents() {
   }
 }
 
+async function testDocsMentionVisibleThreads() {
+  const conductor = await readFile(conductorSkillPath, "utf8");
+  assert(
+    conductor.includes("Start a separate visible Codex Worktree thread"),
+    "conductor should define visible Worktree thread dispatch",
+  );
+  assert(
+    conductor.includes("codex_app.create_thread") &&
+      conductor.includes("codex_app.fork_thread") &&
+      conductor.includes("codex_app.send_message_to_thread") &&
+      conductor.includes("codex_app.read_thread"),
+    "conductor should name visible Codex thread tools",
+  );
+  assert(
+    conductor.includes("multi_agent_v1.*") &&
+      conductor.includes("They do not own factory lanes"),
+    "conductor should distinguish subordinate sidecars from visible lanes",
+  );
+  assert(
+    conductor.includes("Review the board") &&
+      conductor.includes("Detect stuck work") &&
+      conductor.includes("four active non-conductor role threads"),
+    "conductor should operate as a board scheduler with a four-thread capacity limit",
+  );
+  assert(
+    !/background\s+(role\s+)?threads?/i.test(conductor),
+    "conductor should not ask for background role threads",
+  );
+
+  const docs = [
+    ["README.md", await readFile(readmePath, "utf8")],
+    ["architecture.md", await readFile(new URL("architecture.md", docsDir), "utf8")],
+    ["operator-runbook.md", await readFile(new URL("operator-runbook.md", docsDir), "utf8")],
+    ["thread-roles.md", await readFile(new URL("thread-roles.md", docsDir), "utf8")],
+  ];
+
+  for (const [doc, body] of docs) {
+    assert(
+      body.includes("visible") && body.includes("Worktree"),
+      `${doc} should describe visible Worktree thread lanes`,
+    );
+  }
+
+  const architecture = await readFile(new URL("architecture.md", docsDir), "utf8");
+  const runbook = await readFile(new URL("operator-runbook.md", docsDir), "utf8");
+  const threadRoles = await readFile(new URL("thread-roles.md", docsDir), "utf8");
+  for (const [doc, body] of [
+    ["architecture.md", architecture],
+    ["operator-runbook.md", runbook],
+    ["thread-roles.md", threadRoles],
+  ]) {
+    assert(body.includes("codex_app."), `${doc} should name codex_app thread tools`);
+    assert(body.includes("multi_agent_v1.*"), `${doc} should name sidecar sub-agent tools`);
+  }
+}
+
+async function testScriptReferenceDocs() {
+  const body = await readFile(new URL("script-reference.md", docsDir), "utf8");
+  const scripts = [
+    "scripts/validate-state.js",
+    "scripts/append-event.js",
+    "scripts/summarize-events.js",
+    "scripts/self-test.js",
+    "scripts/json-guards.js",
+  ];
+
+  for (const script of scripts) {
+    assert(body.includes(script), `script-reference.md should document ${script}`);
+  }
+
+  for (const phrase of ["Who calls it", "Purpose", "Input", "Output"]) {
+    assert(body.includes(phrase), `script-reference.md should include ${phrase}`);
+  }
+}
+
 async function main() {
   await testSchemaParity();
   await testStateValidation();
@@ -312,8 +428,10 @@ async function main() {
   await testPrompts();
   await testAgentTemplates();
   await testDocsMentionCodexAgents();
+  await testDocsMentionVisibleThreads();
+  await testScriptReferenceDocs();
 
-  const temp = await mkdtemp(join(tmpdir(), "codex-factory-write-"));
+  const temp = await mkdtemp(join(tmpdir(), "dark-factory-write-"));
   await writeFile(join(temp, "ok"), "ok\n", "utf8");
   await rm(temp, { recursive: true, force: true });
 

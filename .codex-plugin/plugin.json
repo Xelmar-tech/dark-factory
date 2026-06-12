@@ -1,9 +1,9 @@
 {
-  "name": "codex-factory",
+  "name": "dark-factory",
   "version": "0.1.0",
-  "description": "Portable Codex plugin for coordination-only factory loops driven by automations, threads, and repo-local state.",
+  "description": "Portable Codex plugin for Dark Factory coordination loops driven by automations, threads, and repo-local state.",
   "author": {
-    "name": "Codex Factory Maintainers"
+    "name": "Dark Factory Maintainers"
   },
   "license": "MIT",
   "keywords": [
@@ -15,10 +15,10 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Codex Factory",
+    "displayName": "Dark Factory",
     "shortDescription": "Coordinate work loops with Codex threads",
-    "longDescription": "Codex Factory provides coordination-only skills, schemas, scripts, and prompt templates for running portable factory loops. It uses Codex automations for cadence, Codex threads for durable lanes, and repo-local JSON state for memory and auditability.",
-    "developerName": "Codex Factory Maintainers",
+    "longDescription": "Dark Factory provides coordination-only skills, schemas, scripts, and prompt templates for running portable factory loops. It uses Codex automations for cadence, Codex threads for durable lanes, and repo-local JSON state for memory and auditability.",
+    "developerName": "Dark Factory Maintainers",
     "category": "Productivity",
     "capabilities": [
       "Automation",
@@ -27,10 +27,9 @@
     ],
     "brandColor": "#2563EB",
     "defaultPrompt": [
-      "Use $factory-conductor to continue the factory loop.",
-      "Use $factory-feedback to review recent factory events.",
+      "Use $factory-conductor to continue the Dark Factory loop.",
+      "Use $factory-feedback to review recent Dark Factory events.",
       "Use $factory-research to investigate a blocker."
     ]
   }
 }
-

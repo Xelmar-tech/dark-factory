@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://codex-factory.local/schemas/factory-event.schema.json",
-  "title": "Codex Factory Event",
+  "$id": "https://dark-factory.local/schemas/factory-event.schema.json",
+  "title": "Dark Factory Event",
   "type": "object",
   "required": [
     "id",
@@ -34,6 +34,8 @@
         "issue_created",
         "issue_commented",
         "proposal_created",
+        "artifact_created",
+        "evidence_recorded",
         "validation_failed"
       ]
     },
@@ -46,4 +48,3 @@
     }
   }
 }
-

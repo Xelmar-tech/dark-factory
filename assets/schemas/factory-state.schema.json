@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://codex-factory.local/schemas/factory-state.schema.json",
-  "title": "Codex Factory State",
+  "$id": "https://dark-factory.local/schemas/factory-state.schema.json",
+  "title": "Dark Factory State",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -26,10 +26,25 @@
         "mission",
         "optimizationTarget",
         "authorityModel",
+        "coordinationPolicy",
         "neverDo",
         "memoryPolicy",
         "timeHorizon"
-      ]
+      ],
+      "properties": {
+        "coordinationPolicy": {
+          "type": "object",
+          "required": [
+            "maxActiveRoleThreads"
+          ],
+          "properties": {
+            "maxActiveRoleThreads": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
     },
     "operatorDirectives": {
       "type": "array"
@@ -209,4 +224,3 @@
     }
   }
 }
-

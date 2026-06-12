@@ -298,9 +298,32 @@ function validateFactoryStatement(statement, errors) {
   }
 
   requireObjectProperty(statement, "factoryStatement", "authorityModel", errors);
+  requireObjectProperty(statement, "factoryStatement", "coordinationPolicy", errors);
+  validateCoordinationPolicy(statement.coordinationPolicy, errors);
   validateFactoryBoundaries(statement.neverDo, errors);
   requireObjectProperty(statement, "factoryStatement", "memoryPolicy", errors);
   requireObjectProperty(statement, "factoryStatement", "timeHorizon", errors);
+}
+
+/**
+ * @param {unknown} policy
+ * @param {string[]} errors
+ */
+function validateCoordinationPolicy(policy, errors) {
+  if (!isObject(policy)) {
+    return;
+  }
+
+  const { maxActiveRoleThreads } = policy;
+  if (
+    typeof maxActiveRoleThreads !== "number" ||
+    !Number.isInteger(maxActiveRoleThreads) ||
+    maxActiveRoleThreads < 1
+  ) {
+    errors.push(
+      "factoryStatement.coordinationPolicy.maxActiveRoleThreads must be a positive integer",
+    );
+  }
 }
 
 /**

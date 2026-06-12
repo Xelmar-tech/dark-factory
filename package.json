@@ -1,9 +1,9 @@
 {
-  "name": "codex-factory",
+  "name": "dark-factory",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Portable Codex plugin for orchestration-only factory loops.",
+  "description": "Portable Codex plugin for Dark Factory orchestration loops.",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "validate:state": "node scripts/validate-state.js assets/templates/state.json",

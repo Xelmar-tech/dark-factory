@@ -10,8 +10,8 @@ Each target project stores factory state under `.agents/factory/`.
 
 ## State Fields
 
-- `factoryStatement`: mission, optimization target, authority model, hard
-  boundaries, memory policy, and time horizon.
+- `factoryStatement`: mission, optimization target, authority model,
+  coordination policy, hard boundaries, memory policy, and time horizon.
 - `operatorDirectives`: durable instructions from the human operator.
 - `decisions`: resolved questions and rationale.
 - `openQuestions`: decisions waiting on the human operator.
@@ -45,8 +45,13 @@ The conductor is not a lane type. It is the control plane.
 Every thread entry requires `threadId`, `threadTitle`, `role`, `status`, and
 `lastObservedAt`.
 
+## Capacity
+
+`factoryStatement.coordinationPolicy.maxActiveRoleThreads` is the active lane
+limit for non-conductor role threads. The starter state sets this to `4`.
+Conductor threads do not count toward the limit.
+
 ## Event Types
 
 Allowed event types are listed in `assets/schemas/factory-event.schema.json`.
 Use `scripts/append-event.js` to reject unknown event types before appending.
-

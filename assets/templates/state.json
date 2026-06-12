@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "factoryStatement": {
-    "name": "Codex Factory Conductor",
+    "name": "Dark Factory Conductor",
     "mission": "Coordinate work loops that move a target project forward through named Codex threads and durable state.",
     "optimizationTarget": "proof-backed integration momentum, not raw thread or pull request count",
     "authorityModel": {
@@ -20,6 +20,9 @@
         "closing ambiguous product scope",
         "editing factory operating rules"
       ]
+    },
+    "coordinationPolicy": {
+      "maxActiveRoleThreads": 4
     },
     "neverDo": [
       "implement code",
@@ -66,4 +69,3 @@
     "proposals": []
   }
 }
-
