@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codex-factory.local/schemas/factory-state.schema.json",
+  "title": "Codex Factory State",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "factoryStatement",
+    "operatorDirectives",
+    "decisions",
+    "openQuestions",
+    "lanes",
+    "threads",
+    "dag",
+    "futurePlan",
+    "feedback"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "factoryStatement": {
+      "type": "object",
+      "required": [
+        "mission",
+        "optimizationTarget",
+        "authorityModel",
+        "neverDo",
+        "memoryPolicy",
+        "timeHorizon"
+      ]
+    },
+    "operatorDirectives": {
+      "type": "array"
+    },
+    "decisions": {
+      "type": "array"
+    },
+    "openQuestions": {
+      "type": "array"
+    },
+    "lanes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lane"
+      }
+    },
+    "threads": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/thread"
+      }
+    },
+    "dag": {
+      "type": "object",
+      "required": [
+        "nodes",
+        "edges"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "array"
+        },
+        "edges": {
+          "type": "array"
+        }
+      }
+    },
+    "futurePlan": {
+      "type": "object",
+      "required": [
+        "nextHeartbeat",
+        "next24Hours",
+        "thisWeek"
+      ]
+    },
+    "feedback": {
+      "type": "object",
+      "required": [
+        "metrics",
+        "patterns",
+        "proposals"
+      ]
+    }
+  },
+  "$defs": {
+    "lane": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "status",
+        "objective"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "worker",
+            "reviewer",
+            "pr_shepherd",
+            "proof_runner",
+            "researcher",
+            "feedback"
+          ]
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "active",
+            "blocked",
+            "complete",
+            "archived"
+          ]
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ownerThreadId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "threadTitle": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "active"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ownerThreadId"
+            ]
+          }
+        }
+      ]
+    },
+    "thread": {
+      "type": "object",
+      "required": [
+        "threadId",
+        "threadTitle",
+        "role",
+        "status",
+        "lastObservedAt"
+      ],
+      "properties": {
+        "threadId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "threadTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "conductor",
+            "worker",
+            "reviewer",
+            "pr_shepherd",
+            "proof_runner",
+            "researcher",
+            "feedback"
+          ]
+        },
+        "laneId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "active",
+            "paused",
+            "blocked",
+            "complete",
+            "archived",
+            "missing"
+          ]
+        },
+        "linkedIssue": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "linkedPr": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "worktree": {
+          "type": "string"
+        },
+        "lastObservedAt": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
+

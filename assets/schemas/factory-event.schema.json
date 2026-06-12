@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codex-factory.local/schemas/factory-event.schema.json",
+  "title": "Codex Factory Event",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "createdAt",
+    "payload"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "enum": [
+        "heartbeat_started",
+        "heartbeat_completed",
+        "state_refreshed",
+        "thread_created",
+        "thread_forked",
+        "thread_renamed",
+        "thread_steered",
+        "lane_created",
+        "lane_blocked",
+        "lane_unblocked",
+        "lane_completed",
+        "operator_directive_recorded",
+        "decision_recorded",
+        "question_opened",
+        "question_resolved",
+        "issue_created",
+        "issue_commented",
+        "proposal_created",
+        "validation_failed"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}
+

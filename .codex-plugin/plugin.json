@@ -1,0 +1,36 @@
+{
+  "name": "codex-factory",
+  "version": "0.1.0",
+  "description": "Portable Codex plugin for coordination-only factory loops driven by automations, threads, and repo-local state.",
+  "author": {
+    "name": "Codex Factory Maintainers"
+  },
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "automation",
+    "threads",
+    "orchestration",
+    "factory"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Factory",
+    "shortDescription": "Coordinate work loops with Codex threads",
+    "longDescription": "Codex Factory provides coordination-only skills, schemas, scripts, and prompt templates for running portable factory loops. It uses Codex automations for cadence, Codex threads for durable lanes, and repo-local JSON state for memory and auditability.",
+    "developerName": "Codex Factory Maintainers",
+    "category": "Productivity",
+    "capabilities": [
+      "Automation",
+      "Orchestration",
+      "Planning"
+    ],
+    "brandColor": "#2563EB",
+    "defaultPrompt": [
+      "Use $factory-conductor to continue the factory loop.",
+      "Use $factory-feedback to review recent factory events.",
+      "Use $factory-research to investigate a blocker."
+    ]
+  }
+}
+

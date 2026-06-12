@@ -1,0 +1,17 @@
+{
+  "name": "codex-factory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Portable Codex plugin for orchestration-only factory loops.",
+  "scripts": {
+    "validate:state": "node scripts/validate-state.js assets/templates/state.json",
+    "test": "node scripts/self-test.js",
+    "validate": "npm run validate:state && npm test"
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "license": "MIT"
+}
+
